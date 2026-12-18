@@ -1,24 +1,41 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { BusProvider } from './context';
 import Home from './pages/Home';
 import PilotDashboard from './pages/PilotDashboard';
 import NavigatorTracker from './pages/NavigatorTracker';
 import AdminPage from './pages/AdminPage';
+import LiveHome from './live/LiveHome';
+import LiveCreate from './live/LiveCreate';
+import LiveJoin from './live/LiveJoin';
 import './App.css';
 
-// Version: 2.0.0 - Real-time stop requests, Firebase sync, notifications
+// College demo (Route 13). Frozen: tagged as `college-demo-v1`.
+// BusProvider wraps only these routes so the demo's Firebase listeners
+// don't run on the new /live pages.
+const CollegeDemo = () => (
+  <BusProvider>
+    <Outlet />
+  </BusProvider>
+);
+
 function App() {
   return (
-    <BusProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<Home />} />
+    <Router>
+      <Routes>
+        {/* New default: generic live tracker */}
+        <Route path="/" element={<LiveHome />} />
+        <Route path="/live/new" element={<LiveCreate />} />
+        <Route path="/live/:code" element={<LiveJoin />} />
+
+        {/* College bus demo, unchanged */}
+        <Route element={<CollegeDemo />}>
+          <Route path="/college" element={<Home />} />
           <Route path="/pilot" element={<PilotDashboard />} />
           <Route path="/track" element={<NavigatorTracker />} />
           <Route path="/admin" element={<AdminPage />} />
-        </Routes>
-      </Router>
-    </BusProvider>
+        </Route>
+      </Routes>
+    </Router>
   );
 }
 
