@@ -1,0 +1,223 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "buses": {
+      "bus-42": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.hasChildren(['location', 'isLive', 'timestamp'])",
+        "location": {
+          ".validate": "newData.hasChildren(['lat', 'lng'])",
+          "lat": {
+            ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+          },
+          "lng": {
+            ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "isLive": {
+          ".validate": "newData.isBoolean()"
+        },
+        "isUsingRealLocation": {
+          ".validate": "newData.isBoolean()"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber()"
+        },
+        "currentStopIndex": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 200"
+        },
+        "distanceToCurrentStop": {
+          ".validate": "newData.isNumber()"
+        },
+        "routeDirection": {
+          ".validate": "newData.isString() && (newData.val() === 'to' || newData.val() === 'from')"
+        },
+        "arrivedStops": {
+          "$i": {
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "autoDetectedStops": {
+          "$i": {
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "departedStops": {
+          "$i": {
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "stopRequests": {
+          "$i": {
+            ".validate": "newData.hasChildren(['stopId', 'stopName', 'passengerId', 'timestamp'])",
+            "stopId": {
+              ".validate": "newData.isNumber()"
+            },
+            "stopName": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "passengerId": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "adminRoutes": {
+      ".read": true,
+      "$direction": {
+        ".write": true,
+        ".validate": "($direction === 'to' || $direction === 'from') && newData.hasChildren(['mode'])",
+        "mode": {
+          ".validate": "newData.isString() && (newData.val() === 'add' || newData.val() === 'replace')"
+        },
+        "stops": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.hasChildren(['name'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "location": {
+              ".validate": "newData.hasChildren(['lat', 'lng'])",
+              "lat": {
+                ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+              },
+              "lng": {
+                ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "channels": {
+      "$code": {
+        ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{8}$/) && newData.hasChildren(['meta','secret'])",
+        ".write": "auth != null && ((!data.exists() && newData.child('meta/ownerUid').val() === auth.uid) || (data.child('meta/ownerUid').val() === auth.uid && !newData.exists()))",
+        "meta": {
+          ".read": "root.child('channels/'+$code+'/meta/expiresAt').val() > now",
+          ".validate": "newData.hasChildren(['name','ownerUid','createdAt','expiresAt','start','destination','sameAsStart'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "ownerUid": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "createdAt": {
+            ".validate": "newData.val() === now"
+          },
+          "expiresAt": {
+            ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 2764800000",
+            ".write": "auth != null && data.exists() && data.val() > now && newData.val() >= data.val() && (root.child('channels/'+$code+'/meta/ownerUid').val() === auth.uid || root.child('channels/'+$code+'/drivers/'+auth.uid).exists())"
+          },
+          "start": {
+            ".validate": "newData.hasChildren(['lat','lng'])",
+            "lat": {
+              ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+            },
+            "lng": {
+              ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "destination": {
+            ".validate": "newData.hasChildren(['lat','lng'])",
+            "lat": {
+              ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+            },
+            "lng": {
+              ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "sameAsStart": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "secret": {
+          ".read": "auth != null && root.child('channels/'+$code+'/meta/ownerUid').val() === auth.uid",
+          "driverKey": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{12}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "drivers": {
+          "$uid": {
+            ".write": "auth != null && (root.child('channels/'+$code+'/meta/ownerUid').val() === auth.uid || (auth.uid === $uid && newData.child('key').val() === root.child('channels/'+$code+'/secret/driverKey').val()))",
+            ".validate": "newData.hasChildren(['key','at'])",
+            "key": {
+              ".validate": "newData.isString()"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "live": {
+          ".read": "root.child('channels/'+$code+'/meta/expiresAt').val() > now",
+          ".write": "auth != null && root.child('channels/'+$code+'/meta/expiresAt').val() > now && (root.child('channels/'+$code+'/meta/ownerUid').val() === auth.uid || root.child('channels/'+$code+'/drivers/'+auth.uid).exists())",
+          ".validate": "newData.hasChildren(['lat','lng','updatedAt'])",
+          "lat": {
+            ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+          },
+          "lng": {
+            ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+          },
+          "accuracy": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "speed": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "heading": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 360"
+          },
+          "updatedAt": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
