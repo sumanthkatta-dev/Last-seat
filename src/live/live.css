@@ -1,0 +1,850 @@
+/* Styles for the /live pages only. Everything is scoped under .ls (or html.ls-active)
+   so the college demo is never affected. */
+
+/* Scale type up gently on big monitors, down to a safe floor on phones. */
+html.ls-active {
+  font-size: clamp(16px, 0.5vw + 10.5px, 22px);
+}
+
+/* App.css (kept untouched for the college demo) still has the Vite starter
+   rule that boxes #root in and centres text. Undo it on /live pages only. */
+html.ls-active #root {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+html.ls-active body {
+  background: #ece4d4;
+}
+@media (prefers-color-scheme: dark) {
+  html.ls-active body {
+    background: #12110e;
+  }
+}
+
+.ls {
+  --bg: #ece4d4;
+  --ink: #1d1b17;
+  --muted: #6a6457;
+  --faint: #9d9686;
+  --glass: rgba(255, 251, 243, 0.58);
+  --glass-solid: rgba(255, 251, 243, 0.92);
+  --edge: rgba(255, 255, 255, 0.8);
+  --line: rgba(29, 27, 23, 0.11);
+  --field: rgba(255, 255, 255, 0.55);
+  --accent: #e4491b;
+  --accent-press: #c63c12;
+  --on-accent: #fff;
+  --ok: #0f6b5b;
+  --warn-bg: rgba(228, 73, 27, 0.09);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 18px 50px -18px rgba(70, 45, 10, 0.32);
+  --blob-a: #ffb482;
+  --blob-b: #98d5c3;
+  --blob-c: #f5de9f;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI Variable Text',
+    'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.011em;
+  line-height: 1.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ls {
+    --bg: #12110e;
+    --ink: #f3eee3;
+    --muted: #a8a193;
+    --faint: #6f695d;
+    --glass: rgba(44, 41, 35, 0.55);
+    --glass-solid: rgba(40, 37, 32, 0.94);
+    --edge: rgba(255, 255, 255, 0.11);
+    --line: rgba(255, 255, 255, 0.12);
+    --field: rgba(255, 255, 255, 0.07);
+    --accent: #ff7343;
+    --accent-press: #ff5f2a;
+    --on-accent: #1a0d06;
+    --ok: #55d0b6;
+    --warn-bg: rgba(255, 115, 67, 0.12);
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 18px 50px -18px rgba(0, 0, 0, 0.7);
+    --blob-a: #7a3417;
+    --blob-b: #17493f;
+    --blob-c: #5a4713;
+  }
+}
+
+/* Soft colour shapes behind the glass, plus a faint grain so it is not flat. */
+.ls-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ls-bg::before,
+.ls-bg::after,
+.ls-bg i {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.75;
+}
+.ls-bg::before {
+  width: 46vmax;
+  height: 46vmax;
+  left: -12vmax;
+  top: -14vmax;
+  background: var(--blob-a);
+}
+.ls-bg::after {
+  width: 42vmax;
+  height: 42vmax;
+  right: -14vmax;
+  bottom: -16vmax;
+  background: var(--blob-b);
+}
+.ls-bg i {
+  width: 26vmax;
+  height: 26vmax;
+  right: 12vmax;
+  top: 8vmax;
+  background: var(--blob-c);
+  opacity: 0.55;
+}
+.ls-bg b {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  .ls-bg b {
+    mix-blend-mode: screen;
+    opacity: 0.05;
+  }
+}
+
+.ls-content {
+  position: relative;
+  z-index: 1;
+}
+
+.ls-wrap {
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: max(1rem, env(safe-area-inset-top)) max(1.1rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom)) max(1.1rem, env(safe-area-inset-left));
+}
+@media (min-width: 1100px) {
+  .ls-wrap {
+    padding-top: 1.75rem;
+    padding-bottom: 2rem;
+  }
+}
+
+/* ---------- Glass ---------- */
+.ls-glass {
+  background: var(--glass-solid);
+  border: 1px solid var(--edge);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .ls-glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(26px) saturate(1.7);
+    backdrop-filter: blur(26px) saturate(1.7);
+  }
+}
+
+/* ---------- Type ---------- */
+.ls-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ls-title {
+  font-size: clamp(2.5rem, 1.2rem + 5.2vw, 5rem);
+  font-weight: 760;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.ls-h2 + .ls-small {
+  margin-top: 0.4rem;
+}
+.ls-h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.ls-lede {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 30rem;
+}
+.ls-small {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ls-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+.ls-mono {
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Controls ---------- */
+.ls-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border-radius: 0.95rem;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 640;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ls-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.ls-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ls-btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 8px 22px -10px var(--accent);
+}
+.ls-btn-primary:hover:not(:disabled) {
+  background: var(--accent-press);
+}
+.ls-btn-ghost {
+  background: var(--field);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.ls-btn-ghost:hover:not(:disabled) {
+  background: var(--glass-solid);
+}
+.ls-btn-block {
+  width: 100%;
+}
+.ls-btn-small {
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+  font-size: 0.9rem;
+  border-radius: 0.75rem;
+}
+.ls-link {
+  background: none;
+  border: 0;
+  padding: 0.4rem 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ls-link:hover {
+  color: var(--ink);
+}
+
+.ls-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem; /* 16px+ stops iOS zooming into the field */
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ls-input::placeholder {
+  color: var(--faint);
+}
+.ls-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.ls-input-code {
+  text-transform: uppercase;
+  font-weight: 650;
+}
+.ls-input-code::placeholder {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+.ls :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* iOS style segmented control */
+.ls-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 1rem;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+.ls-seg button {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ls-seg button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ls-seg button[aria-pressed='true'] {
+  background: var(--glass-solid);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 4px 14px -6px rgba(0, 0, 0, 0.25);
+}
+.ls-seg strong {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 650;
+  font-size: 0.95rem;
+}
+.ls-seg span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+.ls-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  display: inline-block;
+}
+.ls-dot-start {
+  background: var(--ok);
+}
+.ls-dot-end {
+  background: var(--accent);
+}
+
+.ls-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.ls-check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.15rem;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.ls-alert {
+  padding: 0.8rem 1rem;
+  border-radius: 0.95rem;
+  background: var(--warn-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  font-size: 0.92rem;
+}
+
+/* ---------- Layouts ---------- */
+.ls-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.ls-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  font-size: 1.15rem;
+}
+.ls-mark::before {
+  content: '';
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0.28rem color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.ls-home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  min-height: calc(100dvh - 7rem);
+}
+.ls-home-copy {
+  min-width: 0;
+  display: grid;
+  gap: 1.25rem;
+  align-content: center;
+}
+.ls-codebox {
+  padding: 1.1rem;
+  display: grid;
+  gap: 0.6rem;
+  max-width: 30rem;
+}
+.ls-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.ls-row .ls-input {
+  flex: 1;
+  min-width: 0;
+}
+.ls-or {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--faint);
+  font-size: 0.8rem;
+  max-width: 30rem;
+}
+.ls-or::before,
+.ls-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.ls-art {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .ls-home-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 4rem;
+  }
+  .ls-art {
+    display: block;
+    padding: 1rem;
+  }
+  .ls-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+.ls-route-line {
+  stroke: var(--ink);
+  stroke-opacity: 0.22;
+}
+.ls-route-done {
+  stroke: var(--accent);
+}
+.ls-route-start {
+  fill: var(--ok);
+}
+.ls-route-end {
+  fill: none;
+  stroke: var(--accent);
+}
+.ls-route-car {
+  fill: var(--accent);
+}
+.ls-route-ring {
+  fill: var(--accent);
+  fill-opacity: 0.2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-route-ring {
+    display: none;
+  }
+}
+
+.ls-create-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.ls-panel {
+  padding: 1.25rem;
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+}
+.ls-map {
+  overflow: hidden;
+  min-height: 52dvh;
+  padding: 0;
+}
+.ls-map .leaflet-container {
+  width: 100%;
+  height: 100%;
+  min-height: 52dvh;
+  background: var(--bg);
+  font: inherit;
+}
+@media (min-width: 1000px) {
+  .ls-create-grid {
+    grid-template-columns: minmax(22rem, 27rem) 1fr;
+    gap: 1.5rem;
+    height: calc(100dvh - 7.5rem);
+    min-height: 34rem;
+  }
+  .ls-panel {
+    overflow-y: auto;
+  }
+  .ls-map,
+  .ls-map .leaflet-container {
+    min-height: 0;
+    height: 100%;
+  }
+}
+
+/* Map tiles pick up the warm palette (and invert in dark mode). */
+.ls .leaflet-tile-pane {
+  filter: saturate(0.7) sepia(0.16) contrast(1.02);
+}
+@media (prefers-color-scheme: dark) {
+  .ls .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.88) contrast(0.95);
+  }
+}
+.ls .leaflet-control-attribution {
+  background: var(--glass-solid);
+  color: var(--muted);
+  border-radius: 0.5rem 0 0 0;
+  font-size: 0.65rem;
+}
+.ls .leaflet-control-attribution a {
+  color: var(--muted);
+}
+.ls .leaflet-control-zoom a {
+  background: var(--glass-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.ls .ls-tip.leaflet-tooltip {
+  background: var(--glass-solid);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.4);
+  font-weight: 650;
+  font-size: 0.8rem;
+}
+.ls .ls-tip.leaflet-tooltip-top::before {
+  border-top-color: var(--glass-solid);
+}
+
+/* ---------- Result / single card pages ---------- */
+.ls-center {
+  min-height: calc(100dvh - 6rem);
+  display: grid;
+  place-items: center;
+}
+.ls-card {
+  width: 100%;
+  max-width: 34rem;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.ls-field {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.95rem 1rem;
+  border-radius: 1.1rem;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+.ls-field-key {
+  background: var(--warn-bg);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.ls-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.ls-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  word-break: break-all;
+  line-height: 1.25;
+}
+.ls-value-link {
+  font-size: 0.95rem;
+  font-weight: 560;
+  letter-spacing: 0;
+}
+.ls-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 99px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.ls-spin {
+  animation: ls-spin 0.9s linear infinite;
+}
+@keyframes ls-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-spin {
+    animation-duration: 3s;
+  }
+  .ls * {
+    transition: none !important;
+  }
+}
+
+/* ---------- Live tracking pieces ---------- */
+.ls-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.ls-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  background: var(--field);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.ls-chip i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.ls-chip-live {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+}
+.ls-chip-live i {
+  background: var(--ok);
+  animation: ls-pulse 1.8s ease-out infinite;
+}
+.ls-chip-stale {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.ls-chip-stale i {
+  background: var(--accent);
+}
+@keyframes ls-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0.5rem transparent;
+  }
+}
+
+.ls-eta-main {
+  font-size: clamp(1.9rem, 1.3rem + 1.8vw, 2.7rem);
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin-bottom: 0.35rem;
+}
+.ls-fine {
+  font-size: 0.78rem;
+  color: var(--faint);
+  margin-top: 0.4rem;
+}
+.ls-center-text {
+  text-align: center;
+}
+
+.ls-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0;
+}
+.ls-metrics div {
+  padding: 0.7rem 0.85rem;
+  border-radius: 1rem;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+.ls-metrics dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ls-metrics dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-seg-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.ls-seg-4 button {
+  text-align: center;
+  padding: 0.55rem 0.3rem;
+}
+.ls-seg-4 strong {
+  justify-content: center;
+}
+
+/* The vehicle on the map */
+.ls-car {
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+.ls-car::after {
+  content: '';
+  position: absolute;
+  inset: -0.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  animation: ls-ring 2.2s ease-out infinite;
+}
+@keyframes ls-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-car::after,
+  .ls-chip-live i {
+    animation: none;
+  }
+}
+
+/* Driver's big start/stop control */
+.ls-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 5.5rem;
+  border-radius: 1.5rem;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  box-shadow: 0 14px 30px -14px var(--accent);
+  transition: transform 0.12s ease, background-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ls-share:active {
+  transform: scale(0.98);
+}
+.ls-share-dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.9;
+}
+.ls-share-on {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+}
+.ls-share-on .ls-share-dot {
+  background: var(--accent);
+  animation: ls-pulse-accent 1.6s ease-out infinite;
+}
+@keyframes ls-pulse-accent {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0.7rem transparent;
+  }
+}
+
+/* Tracking page on phones: map first, status right under it. */
+@media (max-width: 999px) {
+  .ls-track-grid .ls-map {
+    order: -1;
+  }
+  .ls-track-grid .ls-map,
+  .ls-track-grid .ls-map .leaflet-container {
+    min-height: 40dvh;
+    height: 40dvh;
+  }
+}

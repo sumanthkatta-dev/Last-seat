@@ -7,6 +7,7 @@ import AdminPage from './pages/AdminPage';
 import LiveHome from './live/LiveHome';
 import LiveCreate from './live/LiveCreate';
 import LiveJoin from './live/LiveJoin';
+import LiveDrive from './live/LiveDrive';
 import './App.css';
 
 // College demo (Route 13). Frozen: tagged as `college-demo-v1`.
@@ -26,6 +27,7 @@ function App() {
         <Route path="/" element={<LiveHome />} />
         <Route path="/live/new" element={<LiveCreate />} />
         <Route path="/live/:code" element={<LiveJoin />} />
+        <Route path="/live/:code/drive" element={<LiveDrive />} />
 
         {/* College bus demo, unchanged */}
         <Route element={<CollegeDemo />}>

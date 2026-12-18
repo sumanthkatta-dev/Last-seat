@@ -1,21 +1,59 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { formatCode } from './codes';
+import { LiveShell, Wordmark } from './LiveShell';
+import LiveTrack from './LiveTrack';
+import { useCodeParam } from './useCodeParam';
+import { useLiveChannel, useServerOffset } from './useLiveChannel';
 
-// Placeholder: the live viewer map is built after the create flow.
+// Viewer page: the live map, status and arrival time for one tracker code.
 const LiveJoin = () => {
   const navigate = useNavigate();
-  const { code } = useParams();
+  const { code, valid } = useCodeParam();
+  const state = useLiveChannel(code, valid);
+  const offset = useServerOffset();
+
+  const view = valid ? state : ({ kind: 'invalid' } as const);
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 px-6 py-10">
-      <div className="max-w-md mx-auto">
-        <button onClick={() => navigate('/')} className="flex items-center gap-2 text-slate-400 hover:text-slate-200 mb-8">
-          <ArrowLeft className="w-4 h-4" /> Back
-        </button>
-        <p className="text-sm text-slate-400 mb-1">Tracking code</p>
-        <h1 className="text-3xl font-bold tracking-widest mb-4">{code}</h1>
-        <p className="text-slate-400">Coming next: live map, status and ETA for this code.</p>
+    <LiveShell>
+      <div className="ls-wrap">
+        <header className="ls-top">
+          <button type="button" className="ls-link" onClick={() => navigate('/')}>
+            ← Back
+          </button>
+          <Wordmark />
+        </header>
+
+        {view.kind === 'ready' ? (
+          <LiveTrack code={code} meta={view.meta} live={view.live} trail={view.trail} speedMps={view.speedMps} offset={offset} />
+        ) : (
+          <div className="ls-center">
+            <div className="ls-glass ls-card">
+              {view.kind === 'loading' && (
+                <>
+                  <p className="ls-eyebrow">One moment</p>
+                  <h1 className="ls-h2">Looking for {formatCode(code)}</h1>
+                </>
+              )}
+              {(view.kind === 'invalid' || view.kind === 'missing') && (
+                <>
+                  <p className="ls-eyebrow">Not found</p>
+                  <h1 className="ls-h2">No tracker with that code</h1>
+                  <p className="ls-small">
+                    {view.kind === 'invalid'
+                      ? 'Codes are 8 letters and numbers, like K7M2-QX9P.'
+                      : 'Check the code and try again. The tracker may also have expired.'}
+                  </p>
+                  <button className="ls-btn ls-btn-ghost" onClick={() => navigate('/')}>
+                    Try another code
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </LiveShell>
   );
 };
 

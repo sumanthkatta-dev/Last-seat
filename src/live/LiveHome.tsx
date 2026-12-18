@@ -1,6 +1,34 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Radio, MapPinned, ArrowRight, Navigation } from 'lucide-react';
+import { normalizeCode } from './codes';
+import { LiveShell, Wordmark } from './LiveShell';
+
+// Decorative only: a route with a dot moving along it.
+const RouteArt = () => (
+  <svg viewBox="0 0 520 540" role="presentation" focusable="false">
+    <path
+      id="ls-route"
+      className="ls-route-line"
+      d="M70 470 C 170 470, 120 330, 240 318 S 400 300, 362 190 S 310 84, 446 66"
+      fill="none"
+      strokeWidth="6"
+      strokeLinecap="round"
+      strokeDasharray="2 14"
+    />
+    <circle className="ls-route-start" cx="70" cy="470" r="11" />
+    <circle className="ls-route-end" cx="446" cy="66" r="15" strokeWidth="5" />
+    <circle className="ls-route-ring" r="26">
+      <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#ls-route" />
+      </animateMotion>
+    </circle>
+    <circle className="ls-route-car" r="11">
+      <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#ls-route" />
+      </animateMotion>
+    </circle>
+  </svg>
+);
 
 const LiveHome = () => {
   const navigate = useNavigate();
@@ -8,79 +36,68 @@ const LiveHome = () => {
 
   const handleJoin = (e: FormEvent) => {
     e.preventDefault();
-    const clean = code.trim().toUpperCase();
-    if (clean) navigate(`/live/${encodeURIComponent(clean)}`);
+    const clean = normalizeCode(code);
+    if (clean) navigate(`/live/${clean}`);
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center px-6 py-12">
-      <div className="w-full max-w-md flex-1 flex flex-col justify-center">
-        <div className="flex items-center gap-3 mb-10">
-          <div className="p-3 rounded-2xl bg-emerald-500/15 ring-1 ring-emerald-400/30">
-            <Navigation className="w-7 h-7 text-emerald-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Last Seat</h1>
-            <p className="text-sm text-slate-400">Live vehicle tracking, shared by code</p>
-          </div>
-        </div>
+    <LiveShell>
+      <div className="ls-wrap">
+        <header className="ls-top">
+          <Wordmark />
+        </header>
 
-        <h2 className="text-4xl font-extrabold leading-tight mb-3">
-          Know where it is.
-          <br />
-          <span className="text-emerald-400">Stop calling to ask.</span>
-        </h2>
-        <p className="text-slate-400 mb-10">
-          Share a car, bus or van live. Anyone with the code sees it on the map and gets an alert when it is close.
-        </p>
+        <main className="ls-home-grid">
+          <section className="ls-home-copy">
+            <p className="ls-eyebrow">Live vehicle sharing</p>
+            <h1 className="ls-title">
+              Where is it
+              <br />
+              right now?
+            </h1>
+            <p className="ls-lede">
+              Share a car, van or bus with a short code. Anyone with the code watches it move, so nobody has to
+              call and ask.
+            </p>
 
-        <form onSubmit={handleJoin} className="mb-4">
-          <label htmlFor="code" className="block text-sm font-medium text-slate-300 mb-2">
-            Have a code? Track a vehicle
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="e.g. K7M2QX"
-              autoCapitalize="characters"
-              autoComplete="off"
-              maxLength={12}
-              className="flex-1 rounded-xl bg-slate-900 ring-1 ring-slate-700 focus:ring-2 focus:ring-emerald-400 outline-none px-4 py-3 tracking-widest uppercase placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500"
-            />
-            <button
-              type="submit"
-              disabled={!code.trim()}
-              className="rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:hover:bg-emerald-500 text-slate-950 font-semibold px-5 flex items-center gap-2 transition"
-            >
-              <MapPinned className="w-5 h-5" />
-              Track
-            </button>
-          </div>
-        </form>
+            <form onSubmit={handleJoin} className="ls-glass ls-codebox">
+              <label htmlFor="code" className="ls-label">
+                Have a code?
+              </label>
+              <div className="ls-row">
+                <input
+                  id="code"
+                  className="ls-input ls-input-code ls-mono"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  placeholder="Enter it here"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={12}
+                />
+                <button type="submit" className="ls-btn ls-btn-primary" disabled={!code.trim()}>
+                  Track
+                </button>
+              </div>
+            </form>
 
-        <div className="flex items-center gap-3 my-6 text-slate-600 text-xs uppercase tracking-widest">
-          <div className="h-px flex-1 bg-slate-800" />
-          or
-          <div className="h-px flex-1 bg-slate-800" />
-        </div>
+            <div className="ls-or">or</div>
 
-        <button
-          onClick={() => navigate('/live/new')}
-          className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 ring-1 ring-slate-700 px-5 py-4 flex items-center justify-between transition text-left"
-        >
-          <span className="flex items-center gap-3">
-            <Radio className="w-5 h-5 text-emerald-400" />
-            <span>
-              <span className="block font-semibold">Share my vehicle</span>
-              <span className="block text-sm text-slate-400">Create a tracker and get a code</span>
-            </span>
-          </span>
-          <ArrowRight className="w-5 h-5 text-slate-500" />
-        </button>
+            <div>
+              <button className="ls-btn ls-btn-ghost" onClick={() => navigate('/live/new')}>
+                Share a vehicle
+              </button>
+            </div>
+          </section>
+
+          <aside className="ls-glass ls-art" aria-hidden="true">
+            <RouteArt />
+          </aside>
+        </main>
       </div>
-    </div>
+    </LiveShell>
   );
 };
 
