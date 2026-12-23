@@ -88,7 +88,7 @@ const PilotDashboard = () => {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
             <button
-              onClick={() => navigate('/college')}
+              onClick={() => navigate('/demo')}
               className="text-gray-700 hover:text-gray-900 transition"
             >
               <ChevronLeft className="w-6 h-6" />

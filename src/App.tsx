@@ -33,7 +33,8 @@ function App() {
 
         {/* College bus demo, unchanged */}
         <Route element={<CollegeDemo />}>
-          <Route path="/college" element={<Home />} />
+          <Route path="/demo" element={<Home />} />
+          <Route path="/college" element={<Navigate to="/demo" replace />} />
           <Route path="/pilot" element={<PilotDashboard />} />
           <Route path="/track" element={<NavigatorTracker />} />
           <Route path="/admin" element={<AdminPage />} />
