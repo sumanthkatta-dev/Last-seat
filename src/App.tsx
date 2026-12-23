@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { BusProvider } from './context';
 import Home from './pages/Home';
 import PilotDashboard from './pages/PilotDashboard';
@@ -8,6 +8,7 @@ import LiveHome from './live/LiveHome';
 import LiveCreate from './live/LiveCreate';
 import LiveJoin from './live/LiveJoin';
 import LiveDrive from './live/LiveDrive';
+import LiveNotFound from './live/LiveNotFound';
 import './App.css';
 
 // College demo (Route 13). Frozen: tagged as `college-demo-v1`.
@@ -25,6 +26,7 @@ function App() {
       <Routes>
         {/* New default: generic live tracker */}
         <Route path="/" element={<LiveHome />} />
+        <Route path="/live" element={<Navigate to="/" replace />} />
         <Route path="/live/new" element={<LiveCreate />} />
         <Route path="/live/:code" element={<LiveJoin />} />
         <Route path="/live/:code/drive" element={<LiveDrive />} />
@@ -36,6 +38,8 @@ function App() {
           <Route path="/track" element={<NavigatorTracker />} />
           <Route path="/admin" element={<AdminPage />} />
         </Route>
+
+        <Route path="*" element={<LiveNotFound />} />
       </Routes>
     </Router>
   );
